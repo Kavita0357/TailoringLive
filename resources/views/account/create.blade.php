@@ -1,33 +1,43 @@
 <div class="modal-dialog" role="document">
-  <div class="modal-content">
+    <div class="modal-content">
 
-    {!! Form::open(['url' => action([\App\Http\Controllers\AccountController::class, 'store']), 'method' => 'post', 'id' => 'payment_account_form' ]) !!}
+        {!! Form::open([
+            'url' => action([\App\Http\Controllers\AccountController::class, 'store']),
+            'method' => 'post',
+            'id' => 'payment_account_form',
+        ]) !!}
 
-    <div class="modal-header">
-      <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-      <h4 class="modal-title">@lang( 'account.add_account' )</h4>
-    </div>
+        <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                    aria-hidden="true">&times;</span></button>
+            <h4 class="modal-title">@lang('account.add_account')</h4>
+        </div>
 
-    <div class="modal-body">
+        <div class="modal-body">
             <div class="form-group">
-                {!! Form::label('name', __( 'lang_v1.name' ) .":*") !!}
-                {!! Form::text('name', null, ['class' => 'form-control', 'required','placeholder' => __( 'lang_v1.name' ) ]); !!}
+                {!! Form::label('name', __('lang_v1.name') . ':*') !!}
+                {!! Form::text('name', null, ['class' => 'form-control', 'required', 'placeholder' => __('lang_v1.name')]) !!}
             </div>
 
             <div class="form-group">
-                {!! Form::label('account_number', __( 'account.account_number' ) .":*") !!}
-                {!! Form::text('account_number', null, ['class' => 'form-control', 'required','placeholder' => __( 'account.account_number' ) ]); !!}
+                {!! Form::label('account_number', __('account.account_number') . ':*') !!}
+                {!! Form::text('account_number', null, [
+                    'class' => 'form-control',
+                    'required',
+                    'placeholder' => __('account.account_number'),
+                ]) !!}
             </div>
 
             <div class="form-group">
-                {!! Form::label('account_type_id', __( 'account.account_type' ) .":") !!}
-                <select name="account_type_id" class="form-control select2">\
+                {!! Form::label('account_type_id', __('account.account_type') . ':') !!}
+                <select name="account_type_id" class="form-control account-type-select" id="account_type_id"
+                    style="width: 100%;">
                     <option>@lang('messages.please_select')</option>
-                    @foreach($account_types as $account_type)
-                        <optgroup label="{{$account_type->name}}">
-                            <option value="{{$account_type->id}}">{{$account_type->name}}</option>
-                            @foreach($account_type->sub_types as $sub_type)
-                                <option value="{{$sub_type->id}}">{{$sub_type->name}}</option>
+                    @foreach ($account_types as $account_type)
+                        <optgroup label="{{ $account_type->name }}">
+                            <option value="{{ $account_type->id }}">{{ $account_type->name }}</option>
+                            @foreach ($account_type->sub_types as $sub_type)
+                                <option value="{{ $sub_type->id }}">{{ $sub_type->name }}</option>
                             @endforeach
                         </optgroup>
                     @endforeach
@@ -35,8 +45,11 @@
             </div>
 
             <div class="form-group">
-                {!! Form::label('opening_balance', __( 'account.opening_balance' ) .":") !!}
-                {!! Form::text('opening_balance', 0, ['class' => 'form-control input_number','placeholder' => __( 'account.opening_balance' ) ]); !!}
+                {!! Form::label('opening_balance', __('account.opening_balance') . ':') !!}
+                {!! Form::text('opening_balance', 0, [
+                    'class' => 'form-control input_number',
+                    'placeholder' => __('account.opening_balance'),
+                ]) !!}
             </div>
 
             <label>@lang('lang_v1.account_details'):</label>
@@ -52,27 +65,72 @@
                 @for ($i = 0; $i < 6; $i++)
                     <tr>
                         <td>
-                            {!! Form::text('account_details['.$i.'][label]', null, ['class' => 'form-control']); !!}
+                            {!! Form::text('account_details[' . $i . '][label]', null, ['class' => 'form-control']) !!}
                         </td>
                         <td>
-                            {!! Form::text('account_details['.$i.'][value]', null, ['class' => 'form-control']); !!}      
+                            {!! Form::text('account_details[' . $i . '][value]', null, ['class' => 'form-control']) !!}
                         </td>
                     </tr>
                 @endfor
             </table>
-        
+
             <div class="form-group">
-                {!! Form::label('note', __( 'brand.note' )) !!}
-                {!! Form::textarea('note', null, ['class' => 'form-control', 'placeholder' => __( 'brand.note' ), 'rows' => 4]); !!}
+                {!! Form::label('note', __('brand.note')) !!}
+                {!! Form::textarea('note', null, ['class' => 'form-control', 'placeholder' => __('brand.note'), 'rows' => 4]) !!}
             </div>
-    </div>
+        </div>
 
-    <div class="modal-footer">
-      <button type="submit" class="tw-dw-btn tw-dw-btn-primary tw-text-white">@lang( 'messages.save' )</button>
-      <button type="button" class="tw-dw-btn tw-dw-btn-neutral tw-text-white" data-dismiss="modal">@lang( 'messages.close' )</button>
-    </div>
+        <div class="modal-footer">
+            <button type="submit" class="tw-dw-btn tw-dw-btn-primary tw-text-white">@lang('messages.save')</button>
+            <button type="button" class="tw-dw-btn tw-dw-btn-neutral tw-text-white"
+                data-dismiss="modal">@lang('messages.close')</button>
+        </div>
 
-    {!! Form::close() !!}
+        {!! Form::close() !!}
 
-  </div><!-- /.modal-content -->
+    </div><!-- /.modal-content -->
 </div><!-- /.modal-dialog -->
+
+<script>
+    $(document).ready(function() {
+
+        // Initialize Select2 when modal opens
+        $(document).on('shown.bs.modal', '.account_model', function() {
+
+            var modal = $(this);
+            var accountTypeSelect = modal.find('#account_type_id');
+
+            if (accountTypeSelect.length) {
+
+                // Destroy previous instance
+                if (accountTypeSelect.hasClass('select2-hidden-accessible')) {
+                    accountTypeSelect.select2('destroy');
+                }
+
+                // Initialize Select2
+                accountTypeSelect.select2({
+                    dropdownParent: modal,
+                    width: '100%',
+                    placeholder: 'Select Account Type',
+                    allowClear: true
+                });
+
+            }
+
+        });
+
+        // Reset modal on close
+        $(document).on('hidden.bs.modal', '.account_model', function() {
+
+            var modal = $(this);
+            var form = modal.find('#payment_account_form');
+
+            if (form.length) {
+                form[0].reset();
+                form.find('#account_type_id').val('').trigger('change');
+            }
+
+        });
+
+    });
+</script>
