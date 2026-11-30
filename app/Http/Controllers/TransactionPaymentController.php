@@ -111,9 +111,20 @@ class TransactionPaymentController extends Controller
             }
 
             if ($transaction->payment_status != 'paid') {
-                $inputs = $request->only(['amount', 'method', 'note', 'card_number', 'card_holder_name',
-                    'card_transaction_number', 'card_type', 'card_month', 'card_year', 'card_security',
-                    'cheque_number', 'bank_account_number', ]);
+                $inputs = $request->only([
+                    'amount',
+                    'method',
+                    'note',
+                    'card_number',
+                    'card_holder_name',
+                    'card_transaction_number',
+                    'card_type',
+                    'card_month',
+                    'card_year',
+                    'card_security',
+                    'cheque_number',
+                    'bank_account_number',
+                ]);
                 $inputs['paid_on'] = $this->transactionUtil->uf_date($request->input('paid_on'), true);
                 $inputs['transaction_id'] = $transaction->id;
                 $inputs['amount'] = $this->transactionUtil->num_uf($inputs['amount']);
@@ -175,7 +186,8 @@ class TransactionPaymentController extends Controller
                 DB::commit();
             }
 
-            $output = ['success' => true,
+            $output = [
+                'success' => true,
                 'msg' => __('purchase.payment_added_success'),
             ];
         } catch (\Exception $e) {
@@ -185,10 +197,11 @@ class TransactionPaymentController extends Controller
             if (get_class($e) == \App\Exceptions\AdvanceBalanceNotAvailable::class) {
                 $msg = $e->getMessage();
             } else {
-                \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+                \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
             }
 
-            $output = ['success' => false,
+            $output = [
+                'success' => false,
                 'msg' => $msg,
             ];
         }
@@ -210,8 +223,8 @@ class TransactionPaymentController extends Controller
 
         if (request()->ajax()) {
             $transaction = Transaction::where('id', $id)
-                                        ->with(['contact', 'business', 'transaction_for'])
-                                        ->first();
+                ->with(['contact', 'business', 'transaction_for'])
+                ->first();
             $payments_query = TransactionPayment::where('transaction_id', $id);
 
             $accounts_enabled = false;
@@ -225,7 +238,7 @@ class TransactionPaymentController extends Controller
             $payment_types = $this->transactionUtil->payment_types($location_id, true);
 
             return view('transaction_payment.show_payments')
-                    ->with(compact('transaction', 'payments', 'payment_types', 'accounts_enabled'));
+                ->with(compact('transaction', 'payments', 'payment_types', 'accounts_enabled'));
         }
     }
 
@@ -247,9 +260,9 @@ class TransactionPaymentController extends Controller
             $payment_line = TransactionPayment::with(['denominations'])->where('method', '!=', 'advance')->findOrFail($id);
 
             $transaction = Transaction::where('id', $payment_line->transaction_id)
-                                        ->where('business_id', $business_id)
-                                        ->with(['contact', 'location'])
-                                        ->first();
+                ->where('business_id', $business_id)
+                ->with(['contact', 'location'])
+                ->first();
 
             $payment_types = $this->transactionUtil->payment_types($transaction->location);
 
@@ -257,7 +270,7 @@ class TransactionPaymentController extends Controller
             $accounts = $this->moduleUtil->accountsDropdown($business_id, true, false, true);
 
             return view('transaction_payment.edit_payment_row')
-                        ->with(compact('transaction', 'payment_types', 'payment_line', 'accounts'));
+                ->with(compact('transaction', 'payment_types', 'payment_line', 'accounts'));
         }
     }
 
@@ -277,9 +290,20 @@ class TransactionPaymentController extends Controller
         try {
             $business_id = request()->session()->get('user.business_id');
 
-            $inputs = $request->only(['amount', 'method', 'note', 'card_number', 'card_holder_name',
-                'card_transaction_number', 'card_type', 'card_month', 'card_year', 'card_security',
-                'cheque_number', 'bank_account_number', ]);
+            $inputs = $request->only([
+                'amount',
+                'method',
+                'note',
+                'card_number',
+                'card_holder_name',
+                'card_transaction_number',
+                'card_type',
+                'card_month',
+                'card_year',
+                'card_security',
+                'cheque_number',
+                'bank_account_number',
+            ]);
             $inputs['paid_on'] = $this->transactionUtil->uf_date($request->input('paid_on'), true);
             $inputs['amount'] = $this->transactionUtil->num_uf($inputs['amount']);
 
@@ -312,7 +336,7 @@ class TransactionPaymentController extends Controller
             $business_id = $request->session()->get('user.business_id');
 
             $transaction = Transaction::where('business_id', $business_id)
-                                ->find($payment->transaction_id);
+                ->find($payment->transaction_id);
 
             $transaction_before = $transaction->replicate();
             $document_name = $this->transactionUtil->uploadFile($request, 'document', 'documents');
@@ -335,14 +359,16 @@ class TransactionPaymentController extends Controller
             //event
             event(new TransactionPaymentUpdated($payment, $transaction->type));
 
-            $output = ['success' => true,
+            $output = [
+                'success' => true,
                 'msg' => __('purchase.payment_updated_success'),
             ];
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 
-            $output = ['success' => false,
+            $output = [
+                'success' => false,
                 'msg' => __('messages.something_went_wrong'),
             ];
         }
@@ -371,9 +397,11 @@ class TransactionPaymentController extends Controller
                 if (! empty($payment->transaction_id)) {
                     TransactionPayment::deletePayment($payment);
                 } else { //advance payment
-                    $adjusted_payments = TransactionPayment::where('parent_id',
-                                                $payment->id)
-                                                ->get();
+                    $adjusted_payments = TransactionPayment::where(
+                        'parent_id',
+                        $payment->id
+                    )
+                        ->get();
 
                     $total_adjusted_amount = $adjusted_payments->sum('amount');
 
@@ -396,15 +424,17 @@ class TransactionPaymentController extends Controller
 
                 DB::commit();
 
-                $output = ['success' => true,
+                $output = [
+                    'success' => true,
                     'msg' => __('purchase.payment_deleted_success'),
                 ];
             } catch (\Exception $e) {
                 DB::rollBack();
 
-                \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+                \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 
-                $output = ['success' => false,
+                $output = [
+                    'success' => false,
                     'msg' => __('messages.something_went_wrong'),
                 ];
             }
@@ -429,8 +459,8 @@ class TransactionPaymentController extends Controller
             $business_id = request()->session()->get('user.business_id');
 
             $transaction = Transaction::where('business_id', $business_id)
-                                        ->with(['contact', 'location'])
-                                        ->findOrFail($transaction_id);
+                ->with(['contact', 'location'])
+                ->findOrFail($transaction_id);
             if ($transaction->payment_status != 'paid') {
                 $show_advance = in_array($transaction->type, ['sell', 'purchase']) ? true : false;
                 $payment_types = $this->transactionUtil->payment_types($transaction->location, $show_advance);
@@ -452,14 +482,18 @@ class TransactionPaymentController extends Controller
                 $accounts = $this->moduleUtil->accountsDropdown($business_id, true, false, true);
 
                 $view = view('transaction_payment.payment_row')
-                ->with(compact('transaction', 'payment_types', 'payment_line', 'amount_formated', 'accounts'))->render();
+                    ->with(compact('transaction', 'payment_types', 'payment_line', 'amount_formated', 'accounts'))->render();
 
-                $output = ['status' => 'due',
-                    'view' => $view, ];
+                $output = [
+                    'status' => 'due',
+                    'view' => $view,
+                ];
             } else {
-                $output = ['status' => 'paid',
+                $output = [
+                    'status' => 'paid',
                     'view' => '',
-                    'msg' => __('purchase.amount_already_paid'),  ];
+                    'msg' => __('purchase.amount_already_paid'),
+                ];
             }
 
             return json_encode($output);
@@ -483,7 +517,7 @@ class TransactionPaymentController extends Controller
 
             $due_payment_type = request()->input('type');
             $query = Contact::where('contacts.id', $contact_id)
-                            ->leftjoin('transactions AS t', 'contacts.id', '=', 't.contact_id');
+                ->leftjoin('transactions AS t', 'contacts.id', '=', 't.contact_id');
             if ($due_payment_type == 'purchase') {
                 $query->select(
                     DB::raw("SUM(IF(t.type = 'purchase', final_total, 0)) as total_purchase"),
@@ -491,7 +525,7 @@ class TransactionPaymentController extends Controller
                     'contacts.name',
                     'contacts.supplier_business_name',
                     'contacts.id as contact_id'
-                    );
+                );
             } elseif ($due_payment_type == 'purchase_return') {
                 $query->select(
                     DB::raw("SUM(IF(t.type = 'purchase_return', final_total, 0)) as total_purchase_return"),
@@ -499,7 +533,7 @@ class TransactionPaymentController extends Controller
                     'contacts.name',
                     'contacts.supplier_business_name',
                     'contacts.id as contact_id'
-                    );
+                );
             } elseif ($due_payment_type == 'sell' || $due_payment_type == 'order') {
                 $query->select(
                     DB::raw("SUM(IF(t.type = 'sell' AND t.status = 'final', final_total, 0)) as total_invoice"),
@@ -517,7 +551,7 @@ class TransactionPaymentController extends Controller
                     'contacts.name',
                     'contacts.supplier_business_name',
                     'contacts.id as contact_id'
-                    );
+                );
             }
 
             //Query for opening balance details
@@ -531,20 +565,20 @@ class TransactionPaymentController extends Controller
             if ($due_payment_type == 'purchase') {
                 $contact_details->total_purchase = empty($contact_details->total_purchase) ? 0 : $contact_details->total_purchase;
                 $payment_line->amount = $contact_details->total_purchase -
-                                    $contact_details->total_paid;
+                    $contact_details->total_paid;
             } elseif ($due_payment_type == 'purchase_return') {
                 $payment_line->amount = $contact_details->total_purchase_return -
-                                    $contact_details->total_return_paid;
+                    $contact_details->total_return_paid;
             } elseif ($due_payment_type == 'sell' || $due_payment_type == 'order') {
                 $contact_details->total_invoice = empty($contact_details->total_invoice) ? 0 : $contact_details->total_invoice;
 
                 $contact_details->total_order_invoice = empty($contact_details->total_order_invoice) ? 0 : $contact_details->total_order_invoice;
 
                 $payment_line->amount = $contact_details->total_order_invoice -
-                                    $contact_details->total_order_paid;
+                    $contact_details->total_order_paid;
             } elseif ($due_payment_type == 'sell_return') {
                 $payment_line->amount = $contact_details->total_sell_return -
-                                    $contact_details->total_return_paid;
+                    $contact_details->total_return_paid;
             }
 
             //If opening balance due exists add to payment amount
@@ -565,10 +599,11 @@ class TransactionPaymentController extends Controller
             $payment_types = $this->transactionUtil->payment_types(null, false, $business_id);
 
             //Accounts
-            $accounts = $this->moduleUtil->accountsDropdown($business_id, true);
+            // $accounts = $this->moduleUtil->accountsDropdown($business_id, true);
+            $accounts = $this->moduleUtil->accountsDropdown($business_id, true, false, true);
 
             return view('transaction_payment.pay_supplier_due_modal')
-                        ->with(compact('contact_details', 'payment_types', 'payment_line', 'due_payment_type', 'ob_due', 'amount_formated', 'accounts'));
+                ->with(compact('contact_details', 'payment_types', 'payment_line', 'due_payment_type', 'ob_due', 'amount_formated', 'accounts'));
         }
     }
 
@@ -612,15 +647,17 @@ class TransactionPaymentController extends Controller
             }
 
             DB::commit();
-            $output = ['success' => true,
+            $output = [
+                'success' => true,
                 'msg' => __('purchase.payment_added_success'),
             ];
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 
-            $output = ['success' => false,
-                'msg' => 'File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage(),
+            $output = [
+                'success' => false,
+                'msg' => 'File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage(),
             ];
         }
 
@@ -637,13 +674,13 @@ class TransactionPaymentController extends Controller
     public function viewPayment($payment_id)
     {
         if (! (auth()->user()->can('sell.payments') ||
-                auth()->user()->can('purchase.payments') ||
-                auth()->user()->can('edit_sell_payment') ||
-                auth()->user()->can('delete_sell_payment') ||
-                auth()->user()->can('edit_purchase_payment') ||
-                auth()->user()->can('delete_purchase_payment') ||
-                auth()->user()->can('hms.add_booking_payment')
-            )) {
+            auth()->user()->can('purchase.payments') ||
+            auth()->user()->can('edit_sell_payment') ||
+            auth()->user()->can('delete_sell_payment') ||
+            auth()->user()->can('edit_purchase_payment') ||
+            auth()->user()->can('delete_purchase_payment') ||
+            auth()->user()->can('hms.add_booking_payment')
+        )) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -654,13 +691,13 @@ class TransactionPaymentController extends Controller
             $transaction = null;
             if (! empty($single_payment_line->transaction_id)) {
                 $transaction = Transaction::where('id', $single_payment_line->transaction_id)
-                                ->with(['contact', 'location', 'transaction_for'])
-                                ->first();
+                    ->with(['contact', 'location', 'transaction_for'])
+                    ->first();
             } else {
                 $child_payment = TransactionPayment::where('business_id', $business_id)
-                        ->where('parent_id', $payment_id)
-                        ->with(['transaction', 'transaction.contact', 'transaction.location', 'transaction.transaction_for'])
-                        ->first();
+                    ->where('parent_id', $payment_id)
+                    ->with(['transaction', 'transaction.contact', 'transaction.location', 'transaction.transaction_for'])
+                    ->first();
                 $transaction = ! empty($child_payment) ? $child_payment->transaction : null;
             }
 
@@ -674,7 +711,7 @@ class TransactionPaymentController extends Controller
             $payment_types = $this->transactionUtil->payment_types(null, false, $business_id);
 
             return view('transaction_payment.single_payment_view')
-                    ->with(compact('single_payment_line', 'transaction', 'payment_types', 'tailor'));
+                ->with(compact('single_payment_line', 'transaction', 'payment_types', 'tailor'));
         }
     }
 
@@ -688,12 +725,12 @@ class TransactionPaymentController extends Controller
     public function showChildPayments($payment_id)
     {
         if (! (auth()->user()->can('sell.payments') ||
-                auth()->user()->can('purchase.payments') ||
-                auth()->user()->can('edit_sell_payment') ||
-                auth()->user()->can('delete_sell_payment') ||
-                auth()->user()->can('edit_purchase_payment') ||
-                auth()->user()->can('delete_purchase_payment')
-            )) {
+            auth()->user()->can('purchase.payments') ||
+            auth()->user()->can('edit_sell_payment') ||
+            auth()->user()->can('delete_sell_payment') ||
+            auth()->user()->can('edit_purchase_payment') ||
+            auth()->user()->can('delete_purchase_payment')
+        )) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -701,14 +738,14 @@ class TransactionPaymentController extends Controller
             $business_id = request()->session()->get('business.id');
 
             $child_payments = TransactionPayment::where('business_id', $business_id)
-                                                    ->where('parent_id', $payment_id)
-                                                    ->with(['transaction', 'transaction.contact'])
-                                                    ->get();
+                ->where('parent_id', $payment_id)
+                ->with(['transaction', 'transaction.contact'])
+                ->get();
 
             $payment_types = $this->transactionUtil->payment_types(null, false, $business_id);
 
             return view('transaction_payment.show_child_payments')
-                    ->with(compact('child_payments', 'payment_types'));
+                ->with(compact('child_payments', 'payment_types'));
         }
     }
 
@@ -721,12 +758,12 @@ class TransactionPaymentController extends Controller
     public function getOpeningBalancePayments($contact_id)
     {
         if (! (auth()->user()->can('sell.payments') ||
-                auth()->user()->can('purchase.payments') ||
-                auth()->user()->can('edit_sell_payment') ||
-                auth()->user()->can('delete_sell_payment') ||
-                auth()->user()->can('edit_purchase_payment') ||
-                auth()->user()->can('delete_purchase_payment')
-            )) {
+            auth()->user()->can('purchase.payments') ||
+            auth()->user()->can('edit_sell_payment') ||
+            auth()->user()->can('delete_sell_payment') ||
+            auth()->user()->can('edit_purchase_payment') ||
+            auth()->user()->can('delete_purchase_payment')
+        )) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -758,25 +795,25 @@ class TransactionPaymentController extends Controller
             return Datatables::of($query)
                 ->editColumn('paid_on', '{{@format_datetime($paid_on)}}')
                 ->editColumn('method', function ($row) {
-                    $method = __('lang_v1.'.$row->method);
+                    $method = __('lang_v1.' . $row->method);
                     if ($row->method == 'cheque') {
-                        $method .= '<br>('.__('lang_v1.cheque_no').': '.$row->cheque_number.')';
+                        $method .= '<br>(' . __('lang_v1.cheque_no') . ': ' . $row->cheque_number . ')';
                     } elseif ($row->method == 'card') {
-                        $method .= '<br>('.__('lang_v1.card_transaction_no').': '.$row->card_transaction_number.')';
+                        $method .= '<br>(' . __('lang_v1.card_transaction_no') . ': ' . $row->card_transaction_number . ')';
                     } elseif ($row->method == 'bank_transfer') {
-                        $method .= '<br>('.__('lang_v1.bank_account_no').': '.$row->bank_account_number.')';
+                        $method .= '<br>(' . __('lang_v1.bank_account_no') . ': ' . $row->bank_account_number . ')';
                     } elseif ($row->method == 'custom_pay_1') {
-                        $method = __('lang_v1.custom_payment_1').'<br>('.__('lang_v1.transaction_no').': '.$row->transaction_no.')';
+                        $method = __('lang_v1.custom_payment_1') . '<br>(' . __('lang_v1.transaction_no') . ': ' . $row->transaction_no . ')';
                     } elseif ($row->method == 'custom_pay_2') {
-                        $method = __('lang_v1.custom_payment_2').'<br>('.__('lang_v1.transaction_no').': '.$row->transaction_no.')';
+                        $method = __('lang_v1.custom_payment_2') . '<br>(' . __('lang_v1.transaction_no') . ': ' . $row->transaction_no . ')';
                     } elseif ($row->method == 'custom_pay_3') {
-                        $method = __('lang_v1.custom_payment_3').'<br>('.__('lang_v1.transaction_no').': '.$row->transaction_no.')';
+                        $method = __('lang_v1.custom_payment_3') . '<br>(' . __('lang_v1.transaction_no') . ': ' . $row->transaction_no . ')';
                     }
 
                     return $method;
                 })
                 ->editColumn('amount', function ($row) {
-                    return '<span class="display_currency paid-amount" data-orig-value="'.$row->amount.'" data-currency_symbol = true>'.$row->amount.'</span>';
+                    return '<span class="display_currency paid-amount" data-orig-value="' . $row->amount . '" data-currency_symbol = true>' . $row->amount . '</span>';
                 })
                 ->addColumn('action', '<button type="button" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline  tw-dw-btn-primary view_payment" data-href="{{ action([\App\Http\Controllers\TransactionPaymentController::class, \'viewPayment\'], [$id]) }}"><i class="fas fa-eye"></i> @lang("messages.view")
                     </button> <button type="button" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline  tw-dw-btn-info edit_payment" 

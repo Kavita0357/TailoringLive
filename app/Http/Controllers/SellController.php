@@ -955,7 +955,7 @@ class SellController extends Controller
         //Accounts
         $accounts = [];
         if ($this->moduleUtil->isModuleEnabled('account')) {
-            $accounts = Account::forDropdown($business_id, true, false);
+            $accounts = Account::forDropdown($business_id, true, false, true);
         }
 
         $status = request()->get('status', '');
@@ -2715,7 +2715,7 @@ class SellController extends Controller
 
         // 👉 Return PRINT view (not normal view)
         return view('sell.partials.print_measurement')
-            ->with(compact('transaction', 'sell', 'cloth','cloth_customization'));
+            ->with(compact('transaction', 'sell', 'cloth', 'cloth_customization'));
     }
 
     public function updateAssignedTailoringMaster(Request $request, $id)

@@ -1411,7 +1411,8 @@ class ManageUserController extends Controller
             $payment_types = $transactionUtil->payment_types(null, false, $business_id);
 
             //Accounts
-            $accounts = $this->moduleUtil->accountsDropdown($business_id, true);
+            // $accounts = $this->moduleUtil->accountsDropdown($business_id, true);
+            $accounts = $this->moduleUtil->accountsDropdown($business_id, true, false, true);
 
             return view('tailor_master.pay_due_modal')
                 ->with(compact('tailor', 'payment_types', 'payment_line', 'accounts'));
