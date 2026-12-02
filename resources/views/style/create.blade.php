@@ -56,14 +56,14 @@
                         <div class="col-md-10">
                             <p class="text text-bold">@lang('tailoring.designs'):</p>
                         </div>
-                        <div class="col-md-2">
+                        {{-- <div class="col-md-2">
                             <button type="button" class="btn btn-sm btn-primary mt-2" id="add_design_row">
                                 <i class="fa fa-plus"></i>
                             </button>
-                        </div>
+                        </div> --}}
                     </div>
                     <div id="design_repeater_wrapper">
-                        <div class="row design_row mb-2">
+                        {{-- <div class="row design_row mb-2">
                             <div class="col-md-4">
                                 {!! Form::text('designs[0][name]', null, [
                                     'class' => 'form-control',
@@ -87,8 +87,12 @@
                                 <button type="button" class="btn btn-danger remove_design_row"
                                     disabled>&minus;</button>
                             </div>
-                        </div>
+                        </div> --}}
                     </div>
+                    <button type="button" class="btn btn-sm btn-primary" id="add_design_row">
+                        <i class="fa fa-plus"></i>
+                        @lang('tailoring.add_design')
+                    </button>
                 </div>
 
             </div>
@@ -108,7 +112,7 @@
 <script>
     $(document).ready(function() {
         console.log("text")
-        let designIndex = 1;
+        let designIndex = 0;
 
         $('#add_design_row').on('click', function() {
             let newRow = `

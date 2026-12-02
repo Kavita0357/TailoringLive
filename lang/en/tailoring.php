@@ -203,6 +203,7 @@ return [
     'total_tailor_masters' => 'Total Tailormasters',
     'all_tailor_masters' => 'All Tailormasters',
     'completed_orders' => 'Completed Orders',
+    'add_design' => 'Add Design',
     'designs' => 'Designs',
     'design_name' => 'Design Name',
     'order_sell' => 'Cloth Orders + Product Sells',
