@@ -470,38 +470,39 @@ $(document).ready(function () {
         var columns = [
             { data: 'action', searchable: false, orderable: false },
             { data: 'contact_id', name: 'contact_id' },
-            { data: 'supplier_business_name', name: 'supplier_business_name' },
             { data: 'name', name: 'name' },
+            { data: 'supplier_business_name', name: 'supplier_business_name' },
+            { data: 'mobile', name: 'mobile' },
+            { data: 'total_orders', searchable: false },
+            { data: 'last_order_date', searchable: false, orderable: false },
+            { data: 'order_due', searchable: false },
+            { data: 'due', searchable: false, orderable: false },
+            { data: 'return_due', searchable: false, orderable: false },
+            { data: 'opening_balance', name: 'opening_balance', searchable: false },
+            { data: 'balance', name: 'balance', searchable: false },
             { data: 'email', name: 'email' },
             { data: 'tax_number', name: 'tax_number' },
             { data: 'credit_limit', name: 'credit_limit' },
             { data: 'pay_term', name: 'pay_term', searchable: false, orderable: false },
-            { data: 'opening_balance', name: 'opening_balance', searchable: false },
-            { data: 'balance', name: 'balance', searchable: false },
+            { data: 'customer_group', name: 'cg.name' },
+            { data: 'address', name: 'address', orderable: false },
             { data: 'created_at', name: 'contacts.created_at' }
         ];
 
         if ($('#rp_col').length) {
             columns.push({ data: 'total_rp', name: 'total_rp' });
         }
-        Array.prototype.push.apply(columns, [{ data: 'customer_group', name: 'cg.name' },
-        { data: 'address', name: 'address', orderable: false },
-        { data: 'mobile', name: 'mobile' },
-        { data: 'total_orders', searchable: false },
-        { data: 'last_order_date', searchable: false, orderable: false },
-        { data: 'order_due', searchable: false },
-        { data: 'due', searchable: false, orderable: false },
-        { data: 'return_due', searchable: false, orderable: false },
-        { data: 'custom_field1', name: 'custom_field1', visible: false },
-        { data: 'custom_field2', name: 'custom_field2', visible: false },
-        { data: 'custom_field3', name: 'custom_field3', visible: false },
-        { data: 'custom_field4', name: 'custom_field4', visible: false },
-        { data: 'custom_field5', name: 'custom_field5', visible: false },
-        { data: 'custom_field6', name: 'custom_field6', visible: false },
-        { data: 'custom_field7', name: 'custom_field7', visible: false },
-        { data: 'custom_field8', name: 'custom_field8', visible: false },
-        { data: 'custom_field9', name: 'custom_field9', visible: false },
-        { data: 'custom_field10', name: 'custom_field10', visible: false },
+        Array.prototype.push.apply(columns, [
+            { data: 'custom_field1', name: 'custom_field1', visible: false },
+            { data: 'custom_field2', name: 'custom_field2', visible: false },
+            { data: 'custom_field3', name: 'custom_field3', visible: false },
+            { data: 'custom_field4', name: 'custom_field4', visible: false },
+            { data: 'custom_field5', name: 'custom_field5', visible: false },
+            { data: 'custom_field6', name: 'custom_field6', visible: false },
+            { data: 'custom_field7', name: 'custom_field7', visible: false },
+            { data: 'custom_field8', name: 'custom_field8', visible: false },
+            { data: 'custom_field9', name: 'custom_field9', visible: false },
+            { data: 'custom_field10', name: 'custom_field10', visible: false },
         ]);
     }
 

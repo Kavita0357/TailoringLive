@@ -77,7 +77,12 @@
                                 'one_year' => __('lang_v1.one_year'),
                             ],
                             null,
-                            ['class' => 'form-control select2', 'id' => 'has_no_sell_from', 'placeholder' => __('messages.please_select'), 'style' => 'width:100%'],
+                            [
+                                'class' => 'form-control select2',
+                                'id' => 'has_no_sell_from',
+                                'placeholder' => __('messages.please_select'),
+                                'style' => 'width:100%',
+                            ],
                         ) !!}
                     </div>
                 </div>
@@ -85,7 +90,11 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         <label for="cg_filter">@lang('lang_v1.customer_group'):</label>
-                        {!! Form::select('cg_filter', $customer_groups, null, ['class' => 'form-control select2', 'id' => 'cg_filter', 'style' => 'width:100%']) !!}
+                        {!! Form::select('cg_filter', $customer_groups, null, [
+                            'class' => 'form-control select2',
+                            'id' => 'cg_filter',
+                            'style' => 'width:100%',
+                        ]) !!}
                     </div>
                 </div>
             @endif
@@ -106,7 +115,12 @@
                         'status_filter',
                         ['active' => __('business.is_active'), 'inactive' => __('lang_v1.inactive')],
                         null,
-                        ['class' => 'form-control select2', 'id' => 'status_filter', 'placeholder' => __('lang_v1.none'), 'style' => 'width:100%'],
+                        [
+                            'class' => 'form-control select2',
+                            'id' => 'status_filter',
+                            'placeholder' => __('lang_v1.none'),
+                            'style' => 'width:100%',
+                        ],
                     ) !!}
                 </div>
             </div>
@@ -123,15 +137,15 @@
                 @slot('tool')
                     <div class="box-tools">
                         <a class="tw-dw-btn tw-bg-gradient-to-r tw-from-indigo-600 tw-to-blue-500 tw-font-bold tw-text-white tw-border-none tw-rounded-full btn-modal"
-                                data-href="{{ action([\App\Http\Controllers\ContactController::class, 'create'], ['type' => $type]) }}"
-                                data-container=".contact_modal">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            data-href="{{ action([\App\Http\Controllers\ContactController::class, 'create'], ['type' => $type]) }}"
+                            data-container=".contact_modal">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                                 class="icon icon-tabler icons-tabler-outline icon-tabler-plus">
                                 <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                 <path d="M12 5l0 14" />
                                 <path d="M5 12l14 0" />
-                                </svg> @lang('messages.add')
+                            </svg> @lang('messages.add')
                         </a>
                     </div>
                 @endslot
@@ -144,9 +158,35 @@
                     <table class="table table-bordered table-striped" id="contact_table">
                         <thead>
                             <tr>
+                                {{-- 1. Action --}}
                                 <th class="tw-w-full">@lang('messages.action')</th>
+
+                                {{-- 2. Contact ID --}}
                                 <th>@lang('lang_v1.contact_id')</th>
-                                @if ($type == 'supplier')
+
+                                @if ($type == 'customer')
+                                    <th>@lang('user.name')</th>
+                                    <th>@lang('business.business_name')</th>
+                                    <th>@lang('contact.mobile')</th>
+                                    <th>@lang('tailoring.total_orders')</th>
+                                    <th>@lang('tailoring.last_order_date')</th>
+                                    <th>@lang('tailoring.total_order_due')</th>
+                                    <th>@lang('contact.total_sale_due')</th>
+                                    <th>@lang('lang_v1.total_sell_return_due')</th>
+                                    <th>@lang('account.opening_balance')</th>
+                                    <th>@lang('lang_v1.advance_balance')</th>
+                                    <th>@lang('business.email')</th>
+                                    <th>@lang('contact.tax_no')</th>
+                                    <th>@lang('lang_v1.credit_limit')</th>
+                                    <th>@lang('contact.pay_term')</th>
+                                    <th>@lang('lang_v1.customer_group')</th>
+                                    <th>@lang('business.address')</th>
+                                    <th>@lang('lang_v1.added_on')</th>
+                                    @if ($reward_enabled)
+                                        <th id="rp_col">{{ session('business.rp_name') }}</th>
+                                    @endif
+                                @elseif ($type == 'supplier')
+                                    {{-- Keep your existing supplier columns here --}}
                                     <th>@lang('business.business_name')</th>
                                     <th>@lang('contact.name')</th>
                                     <th>@lang('business.email')</th>
@@ -159,61 +199,54 @@
                                     <th>@lang('contact.mobile')</th>
                                     <th>@lang('contact.total_purchase_due')</th>
                                     <th>@lang('lang_v1.total_purchase_return_due')</th>
-                                @elseif($type == 'customer')
-                                    <th>@lang('business.business_name')</th>
-                                    <th>@lang('user.name')</th>
-                                    <th>@lang('business.email')</th>
-                                    <th>@lang('contact.tax_no')</th>
-                                    <th>@lang('lang_v1.credit_limit')</th>
-                                    <th>@lang('contact.pay_term')</th>
-                                    <th>@lang('account.opening_balance')</th>
-                                    <th>@lang('lang_v1.advance_balance')</th>
-                                    <th>@lang('lang_v1.added_on')</th>
-                                    @if ($reward_enabled)
-                                        <th id="rp_col">{{ session('business.rp_name') }}</th>
-                                    @endif
-                                    <th>@lang('lang_v1.customer_group')</th>
-                                    <th>@lang('business.address')</th>
-                                    <th>@lang('contact.mobile')</th>
-                                    <th>@lang('tailoring.total_orders')</th>
-                                    <th>@lang('tailoring.last_order_date')</th>
-                                    <th>@lang('tailoring.total_order_due')</th>
-                                    <th>@lang('contact.total_sale_due')</th>
-                                    <th>@lang('lang_v1.total_sell_return_due')</th>
+
                                 @endif
+
+                                {{-- Custom fields --}}
                                 @php
                                     $custom_labels = json_decode(session('business.custom_labels'), true);
                                 @endphp
+
                                 <th>
                                     {{ $custom_labels['contact']['custom_field_1'] ?? __('lang_v1.contact_custom_field1') }}
                                 </th>
+
                                 <th>
                                     {{ $custom_labels['contact']['custom_field_2'] ?? __('lang_v1.contact_custom_field2') }}
                                 </th>
+
                                 <th>
                                     {{ $custom_labels['contact']['custom_field_3'] ?? __('lang_v1.contact_custom_field3') }}
                                 </th>
+
                                 <th>
                                     {{ $custom_labels['contact']['custom_field_4'] ?? __('lang_v1.contact_custom_field4') }}
                                 </th>
+
                                 <th>
                                     {{ $custom_labels['contact']['custom_field_5'] ?? __('lang_v1.custom_field', ['number' => 5]) }}
                                 </th>
+
                                 <th>
                                     {{ $custom_labels['contact']['custom_field_6'] ?? __('lang_v1.custom_field', ['number' => 6]) }}
                                 </th>
+
                                 <th>
                                     {{ $custom_labels['contact']['custom_field_7'] ?? __('lang_v1.custom_field', ['number' => 7]) }}
                                 </th>
+
                                 <th>
                                     {{ $custom_labels['contact']['custom_field_8'] ?? __('lang_v1.custom_field', ['number' => 8]) }}
                                 </th>
+
                                 <th>
                                     {{ $custom_labels['contact']['custom_field_9'] ?? __('lang_v1.custom_field', ['number' => 9]) }}
                                 </th>
+
                                 <th>
                                     {{ $custom_labels['contact']['custom_field_10'] ?? __('lang_v1.custom_field', ['number' => 10]) }}
                                 </th>
+
                             </tr>
                         </thead>
                         <tfoot>
