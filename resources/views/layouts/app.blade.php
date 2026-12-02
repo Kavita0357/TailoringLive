@@ -462,8 +462,7 @@
             <div id="app">
                 @yield('vue')
             </div>
-            <div class="tw-flex-1 @if (!$pos_layout) tw-h-screen @endif"
-                id="scrollable-container">
+            <div class="tw-flex-1 @if (!$pos_layout) tw-h-screen @endif" id="scrollable-container">
                 @yield('content')
                 @if (!$pos_layout)
 
@@ -486,57 +485,66 @@
         </main>
     </div>
 
-        @include('home.todays_profit_modal')
-        <!-- /.content-wrapper -->
+    @include('home.todays_profit_modal')
+    <!-- /.content-wrapper -->
 
 
 
-        <audio id="success-audio">
-            <source src="{{ asset('/audio/success.ogg?v=' . $asset_v) }}" type="audio/ogg">
-            <source src="{{ asset('/audio/success.mp3?v=' . $asset_v) }}" type="audio/mpeg">
-        </audio>
-        <audio id="error-audio">
-            <source src="{{ asset('/audio/error.ogg?v=' . $asset_v) }}" type="audio/ogg">
-            <source src="{{ asset('/audio/error.mp3?v=' . $asset_v) }}" type="audio/mpeg">
-        </audio>
-        <audio id="warning-audio">
-            <source src="{{ asset('/audio/warning.ogg?v=' . $asset_v) }}" type="audio/ogg">
-            <source src="{{ asset('/audio/warning.mp3?v=' . $asset_v) }}" type="audio/mpeg">
-        </audio>
+    <audio id="success-audio">
+        <source src="{{ asset('/audio/success.ogg?v=' . $asset_v) }}" type="audio/ogg">
+        <source src="{{ asset('/audio/success.mp3?v=' . $asset_v) }}" type="audio/mpeg">
+    </audio>
+    <audio id="error-audio">
+        <source src="{{ asset('/audio/error.ogg?v=' . $asset_v) }}" type="audio/ogg">
+        <source src="{{ asset('/audio/error.mp3?v=' . $asset_v) }}" type="audio/mpeg">
+    </audio>
+    <audio id="warning-audio">
+        <source src="{{ asset('/audio/warning.ogg?v=' . $asset_v) }}" type="audio/ogg">
+        <source src="{{ asset('/audio/warning.mp3?v=' . $asset_v) }}" type="audio/mpeg">
+    </audio>
 
-        @if (!empty($__additional_html))
-            {!! $__additional_html !!}
-        @endif
+    @if (!empty($__additional_html))
+        {!! $__additional_html !!}
+    @endif
 
-        @include('layouts.partials.javascripts')
+    @include('layouts.partials.javascripts')
 
-        <script>
-            (function($) {
-                function styleDataTableLengthSelects() {
-                    $('.dataTables_length select').not('.select2-hidden-accessible').select2({
+    <script>
+        (function($) {
+            function styleDataTableLengthSelects(context) {
+                $(context).find('.dataTables_length select').each(function() {
+                    const $s = $(this);
+                    if ($s.data('select2')) return; // already initialized by anyone
+
+                    $s.select2({
                         dropdownCssClass: 'datatable-length-dropdown',
                         minimumResultsForSearch: Infinity,
                         width: '95px'
                     });
-                }
-
-                $(styleDataTableLengthSelects);
-                $(document).on('init.dt draw.dt', function() {
-                    window.setTimeout(styleDataTableLengthSelects, 0);
                 });
-            })(jQuery);
-        </script>
+            }
 
-        <div class="modal fade view_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+            $(document).on('init.dt', function(e, settings) {
+                styleDataTableLengthSelects(settings.nTableWrapper);
+            });
+            $(document).on('click', '.dataTables_length label', function(e) {
+                if ($(e.target).closest('.select2-container').length) {
+                    e.preventDefault();
+                }
+            });
+        })(jQuery);
+    </script>
 
-        @if (!empty($__additional_views) && is_array($__additional_views))
-            @foreach ($__additional_views as $additional_view)
-                @includeIf($additional_view)
-            @endforeach
-        @endif
-        <div class="modal fade cloth_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
-        </div>
-        <div class="overlay tw-hidden"></div>
+    <div class="modal fade view_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+
+    @if (!empty($__additional_views) && is_array($__additional_views))
+        @foreach ($__additional_views as $additional_view)
+            @includeIf($additional_view)
+        @endforeach
+    @endif
+    <div class="modal fade cloth_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
+    </div>
+    <div class="overlay tw-hidden"></div>
 </body>
 <style>
     @media print {
