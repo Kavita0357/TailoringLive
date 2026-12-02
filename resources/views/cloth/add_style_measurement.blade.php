@@ -509,10 +509,35 @@
                                 </div>
                             @endif
                             @if ($cloth->styles->filter(fn($s) => $s->designs->isEmpty())->count())
-                                <div class="style-col">
+                                <div class="measurement-grid">
+                                    @foreach ($cloth->styles->filter(fn($s) => $s->designs->isEmpty()) as $index => $s)
+                                        <div class="measurement-card">
+                                            <div class="tw-bg-gray-200 tw-rounded-md input-col">
+
+                                                <div class="form-group">
+                                                    <label class="measurement-label"
+                                                        for="styles[{{ $index }}][value]">{{ $s->style_name }}</label>
+
+                                                    <input type="hidden" name="styles[{{ $index }}][id]"
+                                                        value="{{ $s->id }}">
+
+                                                    <input type="text" class="form-control"
+                                                        @if ($view_only) readonly @endif
+                                                        id="styles[{{ $index }}][value]"
+                                                        name="styles[{{ $index }}][value]"
+                                                        value="{{ $cloth_customization['styles'][$index]['value'] ?? '' }}">
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                {{-- <div class="style-col">
                                     @foreach ($cloth->styles->filter(fn($s) => $s->designs->isEmpty()) as $index => $s)
                                         <div class="style-no-design-item">
-                                            <input type="checkbox" class="row-select" {{-- @if ($view_only) disabled @endif --}} disabled
+                                            <input type="checkbox" class="row-select"  --}}
+                                {{-- @if ($view_only) disabled @endif --}}
+                                {{-- disabled
                                                 name="styles[{{ $index }}][id]" value="{{ $s->id }}"
                                                 @if (isset($cloth_customization['styles'][$index]['id']) && $cloth_customization['styles'][$index]['id'] == $s->id) checked @endif>
                                             <span class="style-no-design-name">
@@ -520,7 +545,7 @@
                                             </span>
                                         </div>
                                     @endforeach
-                                </div>
+                                </div> --}}
                             @endif
                         @else
                             <div class="empty-assignment-box">
