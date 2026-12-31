@@ -174,13 +174,15 @@
     .print-measurement .grid {
         margin-top: 12px;
         column-count: 6;
-        column-gap: 4px;
+        column-gap: 10px;
+        row-gap: 10px;
     }
 
     .print-measurement .group {
         break-inside: avoid;
         -webkit-column-break-inside: avoid;
         page-break-inside: avoid;
+        margin-bottom: 10px;
     }
 
     .print-measurement .grid .cell {
@@ -188,7 +190,7 @@
         margin: -1px 0 0 -1px;
         /* collapse adjoining borders */
         padding: 6px 4px;
-        min-height: 55px;
+        min-height: 40px;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -226,6 +228,10 @@
     /* ---------- Style notes as italic lines ---------- */
     .print-measurement .notes {
         margin-top: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 20px;
     }
 
     .print-measurement .note-line {
